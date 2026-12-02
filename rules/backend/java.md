@@ -36,6 +36,12 @@
 
 ### 3.2 模块划分原则
 
+- 业务接口统一放在 `modules.<业务>.controller`，不再使用顶层 `rest` 包。
+- 仅 `controller` 按 `admin`（管理端）和 `web`（用户端）分包；两端均通过业务模块的 Service 调用 Mapper。
+- `service`、`dto`、`entity`、`mapper` 不按端分包；Service 按业务职责组织，DTO 按具体请求和响应定义，必要时保留端前缀。不为区分端重复创建业务实现或相同 DTO。
+- `common` 和 `infrastructure` 中的通用技术能力保持独立，可供两端调用；不因端划分复制限流、邮件投递、日志、登录上下文等基础设施。
+- 包路径的 `web` 表示用户端代码归属，不要求修改已有 HTTP URL。
+
 - **按业务领域垂直拆分**：每个模块独立包路径（如 `modules.auth`, `modules.billing`）
 - **公共组件横向抽取**：通用功能放入 `common` 包（如 `common.web`, `common.exception`）
 - **基础设施独立分层**：第三方服务集成放入 `infrastructure` 包（如 AI、支付、MQ）

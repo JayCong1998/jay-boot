@@ -173,7 +173,7 @@ CREATE TABLE IF NOT EXISTS mail_channel (
     updated_time DATETIME(3) NOT NULL,
     lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
-    UNIQUE KEY uk_mail_channel_code_deleted (channel_code, is_deleted),
+    UNIQUE KEY uk_mail_channel_code你_deleted (channel_code, is_deleted),
     KEY idx_mail_channel_status_priority (status, priority)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='邮件通道配置';
 

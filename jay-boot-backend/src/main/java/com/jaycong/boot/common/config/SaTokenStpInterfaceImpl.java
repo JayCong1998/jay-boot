@@ -1,8 +1,8 @@
 package com.jaycong.boot.common.config;
 
 import cn.dev33.satoken.stp.StpInterface;
-import com.jaycong.boot.modules.auth.context.LoginContext;
-import com.jaycong.boot.modules.auth.context.LoginPrincipal;
+import com.jaycong.boot.infrastructure.auth.context.LoginContext;
+import com.jaycong.boot.infrastructure.auth.context.LoginPrincipal;
 import java.util.Collections;
 import java.util.List;
 import org.springframework.stereotype.Component;

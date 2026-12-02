@@ -1,8 +1,8 @@
 package com.jaycong.boot.common.config;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
-import com.jaycong.boot.modules.auth.context.LoginContext;
-import com.jaycong.boot.modules.auth.context.LoginPrincipal;
+import com.jaycong.boot.infrastructure.auth.context.LoginContext;
+import com.jaycong.boot.infrastructure.auth.context.LoginPrincipal;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import org.apache.ibatis.reflection.MetaObject;

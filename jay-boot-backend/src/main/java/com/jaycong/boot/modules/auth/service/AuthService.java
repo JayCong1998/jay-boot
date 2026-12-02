@@ -1,14 +1,16 @@
 package com.jaycong.boot.modules.auth.service;
 
+import cn.dev33.satoken.session.SaSession;
 import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.jaycong.boot.common.exception.BusinessException;
 import com.jaycong.boot.common.exception.ErrorCode;
 import com.jaycong.boot.common.util.ValidateUtil;
-import com.jaycong.boot.modules.auth.context.LoginClientType;
-import com.jaycong.boot.modules.auth.context.LoginPrincipal;
-import com.jaycong.boot.modules.auth.context.LoginSessionKeys;
+import com.jaycong.boot.infrastructure.auth.context.LoginClientType;
+import com.jaycong.boot.infrastructure.auth.context.LoginPrincipal;
+import com.jaycong.boot.infrastructure.auth.context.LoginSessionKeys;
+import com.jaycong.boot.infrastructure.auth.service.LoginLogService;
 import com.jaycong.boot.modules.auth.dto.AuthRequestContext;
 import com.jaycong.boot.modules.auth.dto.AuthSessionResponse;
 import com.jaycong.boot.modules.auth.dto.AuthTokenResponse;
@@ -22,7 +24,6 @@ import com.jaycong.boot.modules.auth.dto.SiteLoginRequest;
 import com.jaycong.boot.modules.auth.dto.SiteRegisterRequest;
 import com.jaycong.boot.modules.user.entity.UserEntity;
 import com.jaycong.boot.modules.user.mapper.UserMapper;
-import cn.dev33.satoken.session.SaSession;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Locale;
@@ -31,12 +32,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+
 @Service
 public class AuthService {
 
     private static final String USER_STATUS_ACTIVE = "ACTIVE";
-    private static final String USER_ROLE_SUPER_ADMIN = "super_admin";
     private static final String USER_ROLE_USER = "user";
+    private static final String USER_ROLE_SUPER_ADMIN = "super_admin";
     private static final int AUTO_USERNAME_MAX_LENGTH = 24;
     private static final int AUTO_USERNAME_MAX_RETRY = 50;
 
@@ -73,29 +75,6 @@ public class AuthService {
         return buildTokenResponse(user);
     }
 
-    @Transactional
-    public SiteAuthSessionResponse registerForSite(SiteRegisterRequest request, AuthRequestContext context) {
-        String normalizedEmail = normalizeEmail(request.email());
-        String normalizedUsername = normalizeUsername(request.username());
-        if (findByEmail(normalizedEmail) != null) {
-            throw new BusinessException(ErrorCode.CONFLICT, "邮箱已被注册");
-        }
-        if (findByUsername(normalizedUsername) != null) {
-            throw new BusinessException(ErrorCode.CONFLICT, "用户名已存在");
-        }
-
-        UserEntity user = new UserEntity();
-        user.setUsername(normalizedUsername);
-        user.setEmail(normalizedEmail);
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setRole(USER_ROLE_USER);
-        user.setStatus(USER_STATUS_ACTIVE);
-        userMapper.insert(user);
-
-        bindLoginSession(user, LoginClientType.SITE, context, "REGISTER");
-        return buildSiteSessionResponse(user);
-    }
-
     @Transactional(noRollbackFor = BusinessException.class)
     public AuthTokenResponse login(LoginRequest request, AuthRequestContext context) {
         String normalizedEmail = normalizeEmail(request.email());
@@ -117,29 +96,6 @@ public class AuthService {
 
         bindLoginSession(user, LoginClientType.ADMIN, context, "LOGIN");
         return buildTokenResponse(user);
-    }
-
-    @Transactional(noRollbackFor = BusinessException.class)
-    public SiteAuthSessionResponse loginForSite(SiteLoginRequest request, AuthRequestContext context) {
-        String normalizedEmail = normalizeEmail(request.email());
-        UserEntity user = findByEmail(normalizedEmail);
-        if (user == null) {
-            recordLoginLog(null, context, false, "EMAIL_NOT_FOUND");
-            throw new BusinessException(ErrorCode.UNAUTHORIZED, "邮箱或密码错误");
-        }
-
-        if (!USER_STATUS_ACTIVE.equalsIgnoreCase(user.getStatus())) {
-            recordLoginLog(user.getId(), context, false, "USER_INACTIVE");
-            throw new BusinessException(ErrorCode.FORBIDDEN, "用户状态不可用");
-        }
-
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-            recordLoginLog(user.getId(), context, false, "PASSWORD_MISMATCH");
-            throw new BusinessException(ErrorCode.UNAUTHORIZED, "邮箱或密码错误");
-        }
-
-        bindLoginSession(user, LoginClientType.SITE, context, "LOGIN");
-        return buildSiteSessionResponse(user);
     }
 
     public void logout() {
@@ -176,28 +132,12 @@ public class AuthService {
         userMapper.updateById(user);
     }
 
-    public SiteAuthUserView meByToken(String token) {
-        Long loginId = resolveLoginIdByToken(token);
-        UserEntity user = requireUser(loginId);
-        return toSiteUserView(user);
-    }
-
-    public void logoutByToken(String token) {
-        String normalizedToken = normalizeToken(token);
-        ValidateUtil.notBlank(normalizedToken, "token 不能为空");
-        StpUtil.logoutByTokenValue(normalizedToken);
-    }
-
     private String normalizeEmail(String email) {
         return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 
     private String normalizeUsername(String username) {
         return username == null ? null : username.trim();
-    }
-
-    private String normalizeToken(String token) {
-        return token == null ? null : token.trim();
     }
 
     private UserEntity findByEmail(String email) {
@@ -288,41 +228,8 @@ public class AuthService {
         );
     }
 
-    private SiteAuthSessionResponse buildSiteSessionResponse(UserEntity user) {
-        return new SiteAuthSessionResponse(StpUtil.getTokenValue(), toSiteUserView(user));
-    }
-
     private AuthUserView toUserView(UserEntity user) {
         return new AuthUserView(user.getId(), user.getUsername(),user.getEmail(), user.getStatus());
-    }
-
-    private SiteAuthUserView toSiteUserView(UserEntity user) {
-        String username = StringUtils.hasText(user.getUsername())
-                ? user.getUsername()
-                : extractEmailPrefix(user.getEmail());
-        String createdAt = user.getCreatedTime() == null
-                ? null
-                : user.getCreatedTime().atZone(ZoneId.systemDefault()).toInstant().toString();
-        return new SiteAuthUserView(user.getId(), username, user.getEmail(), createdAt);
-    }
-
-    private Long resolveLoginIdByToken(String token) {
-        String normalizedToken = normalizeToken(token);
-        if (!StringUtils.hasText(normalizedToken)) {
-            throw new BusinessException(ErrorCode.UNAUTHORIZED, "用户未登录");
-        }
-        Object loginId = StpUtil.getLoginIdByToken(normalizedToken);
-        if (loginId == null) {
-            throw new BusinessException(ErrorCode.UNAUTHORIZED, "用户未登录");
-        }
-        if (loginId instanceof Number number) {
-            return number.longValue();
-        }
-        try {
-            return Long.parseLong(loginId.toString());
-        } catch (NumberFormatException ex) {
-            throw new BusinessException(ErrorCode.UNAUTHORIZED, "用户未登录");
-        }
     }
 
     private String resolveUniqueAutoUsername(String rawBase) {
@@ -364,5 +271,100 @@ public class AuthService {
             return value;
         }
         return value.substring(0, maxLength);
+    }
+
+    @Transactional
+    public SiteAuthSessionResponse registerForSite(SiteRegisterRequest request, AuthRequestContext context) {
+        String normalizedEmail = normalizeEmail(request.email());
+        String normalizedUsername = normalizeUsername(request.username());
+        if (findByEmail(normalizedEmail) != null) {
+            throw new BusinessException(ErrorCode.CONFLICT, "邮箱已被注册");
+        }
+        if (findByUsername(normalizedUsername) != null) {
+            throw new BusinessException(ErrorCode.CONFLICT, "用户名已存在");
+        }
+
+        UserEntity user = new UserEntity();
+        user.setUsername(normalizedUsername);
+        user.setEmail(normalizedEmail);
+        user.setPasswordHash(passwordEncoder.encode(request.password()));
+        user.setRole(USER_ROLE_USER);
+        user.setStatus(USER_STATUS_ACTIVE);
+        userMapper.insert(user);
+
+        bindLoginSession(user, LoginClientType.SITE, context, "REGISTER");
+        return buildSiteSessionResponse(user);
+    }
+
+    @Transactional(noRollbackFor = BusinessException.class)
+    public SiteAuthSessionResponse loginForSite(SiteLoginRequest request, AuthRequestContext context) {
+        String normalizedEmail = normalizeEmail(request.email());
+        UserEntity user = findByEmail(normalizedEmail);
+        if (user == null) {
+            recordLoginLog(null, context, false, "EMAIL_NOT_FOUND");
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "邮箱或密码错误");
+        }
+
+        if (!USER_STATUS_ACTIVE.equalsIgnoreCase(user.getStatus())) {
+            recordLoginLog(user.getId(), context, false, "USER_INACTIVE");
+            throw new BusinessException(ErrorCode.FORBIDDEN, "用户状态不可用");
+        }
+
+        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+            recordLoginLog(user.getId(), context, false, "PASSWORD_MISMATCH");
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "邮箱或密码错误");
+        }
+
+        bindLoginSession(user, LoginClientType.SITE, context, "LOGIN");
+        return buildSiteSessionResponse(user);
+    }
+
+    public SiteAuthUserView meByToken(String token) {
+        Long loginId = resolveLoginIdByToken(token);
+        UserEntity user = requireUser(loginId);
+        return toSiteUserView(user);
+    }
+
+    public void logoutByToken(String token) {
+        String normalizedToken = normalizeToken(token);
+        ValidateUtil.notBlank(normalizedToken, "token 不能为空");
+        StpUtil.logoutByTokenValue(normalizedToken);
+    }
+
+    private String normalizeToken(String token) {
+        return token == null ? null : token.trim();
+    }
+
+    private SiteAuthSessionResponse buildSiteSessionResponse(UserEntity user) {
+        return new SiteAuthSessionResponse(StpUtil.getTokenValue(), toSiteUserView(user));
+    }
+
+    private SiteAuthUserView toSiteUserView(UserEntity user) {
+        String username = StringUtils.hasText(user.getUsername())
+                ? user.getUsername()
+                : extractEmailPrefix(user.getEmail());
+        String createdAt = user.getCreatedTime() == null
+                ? null
+                : user.getCreatedTime().atZone(ZoneId.systemDefault()).toInstant().toString();
+        return new SiteAuthUserView(user.getId(), username, user.getEmail(), createdAt);
+    }
+
+    private Long resolveLoginIdByToken(String token) {
+        String normalizedToken = normalizeToken(token);
+        if (!StringUtils.hasText(normalizedToken)) {
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "用户未登录");
+        }
+        Object loginId = StpUtil.getLoginIdByToken(normalizedToken);
+        if (loginId == null) {
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "用户未登录");
+        }
+        if (loginId instanceof Number number) {
+            return number.longValue();
+        }
+        try {
+            return Long.parseLong(loginId.toString());
+        } catch (NumberFormatException ex) {
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "用户未登录");
+        }
     }
 }
