@@ -1,5 +1,7 @@
 package com.jaycong.boot.modules.log.dto;
 
+import com.jaycong.boot.common.constant.enums.HttpRequestMethod;
+
 /**
  * 请求日志查询请求。
  * 用于分页查询请求日志列表。
@@ -17,7 +19,7 @@ public record RequestLogQueryRequest(
         Integer page,
         Integer pageSize,
         String keyword,
-        String method,
+        HttpRequestMethod method,
         Integer statusCode,
         Long userId,
         String startTime,

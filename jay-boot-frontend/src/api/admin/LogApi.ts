@@ -1,3 +1,4 @@
+import type { HttpMethod } from '../../enums/business'
 import { get, post } from '../index'
 
 export interface RequestLogItem {
@@ -27,7 +28,7 @@ export interface RequestLogPageParams extends Record<string, unknown> {
   page?: number
   pageSize?: number
   keyword?: string
-  method?: string
+  method?: HttpMethod
   statusCode?: number
   userId?: string
   startTime?: string

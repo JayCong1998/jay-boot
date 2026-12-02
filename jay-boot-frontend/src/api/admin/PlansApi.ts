@@ -1,7 +1,7 @@
+import type { PlanStatus, PlanBillingCycle } from '../../enums/business'
+export type { PlanStatus, PlanBillingCycle } from '../../enums/business'
 import { get, post } from '../index'
 
-export type PlanStatus = 'ACTIVE' | 'INACTIVE'
-export type PlanBillingCycle = 'MONTHLY' | 'YEARLY'
 
 export interface AdminPlanItem {
   id: string

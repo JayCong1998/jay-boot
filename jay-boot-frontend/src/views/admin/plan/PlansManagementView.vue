@@ -187,22 +187,10 @@ import {
   type PlanBillingCycle,
   type PlanStatus,
 } from '../../../api/admin/PlansApi'
-import { useDictStore } from '../../../stores/dict'
+import { PLAN_BILLING_CYCLE_META, PLAN_STATUS_META, enumOptions } from '../../../enums/business'
 
 type PlanModalMode = 'create' | 'edit'
-type TagMeta = { label: string; color: string }
 
-const BILLING_CYCLE_DICT_CODE = 'plan_billing_cycle'
-const STATUS_DICT_CODE = 'plan_status'
-const FALLBACK_BILLING_CYCLE_META: Record<PlanBillingCycle, TagMeta> = {
-  MONTHLY: { label: '月付', color: 'processing' },
-  YEARLY: { label: '年付', color: 'success' },
-}
-const FALLBACK_STATUS_META: Record<PlanStatus, TagMeta> = {
-  ACTIVE: { label: '启用', color: 'success' },
-  INACTIVE: { label: '停用', color: 'default' },
-}
-const dictStore = useDictStore()
 
 // 页面状态
 const pageState = reactive({
@@ -249,81 +237,14 @@ const tableColumns = [
   { title: '操作', key: 'actions', width: 160 },
 ]
 
-const toBillingCycleValue = (value: string): PlanBillingCycle | null => {
-  if (value === 'MONTHLY' || value === 'YEARLY') {
-    return value
-  }
-  return null
-}
-
-const toPlanStatusValue = (value: string): PlanStatus | null => {
-  if (value === 'ACTIVE' || value === 'INACTIVE') {
-    return value
-  }
-  return null
-}
-
-const billingCycleMetaMap = computed<Record<PlanBillingCycle, TagMeta>>(() => {
-  const next: Record<PlanBillingCycle, TagMeta> = { ...FALLBACK_BILLING_CYCLE_META }
-  dictStore.optionsByType(BILLING_CYCLE_DICT_CODE).forEach((item) => {
-    const cycle = toBillingCycleValue(item.value)
-    if (!cycle) return
-    next[cycle] = {
-      label: item.label || FALLBACK_BILLING_CYCLE_META[cycle].label,
-      color: item.color || FALLBACK_BILLING_CYCLE_META[cycle].color,
-    }
-  })
-  return next
-})
-
-const statusMetaMap = computed<Record<PlanStatus, TagMeta>>(() => {
-  const next: Record<PlanStatus, TagMeta> = { ...FALLBACK_STATUS_META }
-  dictStore.optionsByType(STATUS_DICT_CODE).forEach((item) => {
-    const status = toPlanStatusValue(item.value)
-    if (!status) return
-    next[status] = {
-      label: item.label || FALLBACK_STATUS_META[status].label,
-      color: item.color || FALLBACK_STATUS_META[status].color,
-    }
-  })
-  return next
-})
-
-const resolveBillingCycleMeta = (cycle: PlanBillingCycle) => (
-  billingCycleMetaMap.value[cycle] ?? FALLBACK_BILLING_CYCLE_META[cycle]
-)
-const resolveStatusMeta = (status: PlanStatus) => statusMetaMap.value[status] ?? FALLBACK_STATUS_META[status]
-
-const resolveBillingCycleLabel = (value: unknown) => {
-  if (value === 'MONTHLY' || value === 'YEARLY') {
-    return resolveBillingCycleMeta(value).label
-  }
-  return '--'
-}
-
-const billingCycleFormOptions = computed<Array<{ label: string; value: PlanBillingCycle }>>(() => (
-  (Object.keys(billingCycleMetaMap.value) as PlanBillingCycle[]).map((cycle) => ({
-    label: resolveBillingCycleMeta(cycle).label,
-    value: cycle,
-  }))
-))
-
-const billingCycleFilterOptions = computed<Array<{ label: string; value: '' | PlanBillingCycle }>>(() => [
-  { label: '全部周期', value: '' },
-  ...billingCycleFormOptions.value,
-])
-
-const statusFormOptions = computed<Array<{ label: string; value: PlanStatus }>>(() => (
-  (Object.keys(statusMetaMap.value) as PlanStatus[]).map((status) => ({
-    label: resolveStatusMeta(status).label,
-    value: status,
-  }))
-))
-
-const statusFilterOptions = computed<Array<{ label: string; value: '' | PlanStatus }>>(() => [
-  { label: '全部状态', value: '' },
-  ...statusFormOptions.value,
-])
+const resolveBillingCycleMeta = (cycle: PlanBillingCycle) => PLAN_BILLING_CYCLE_META[cycle]
+const resolveStatusMeta = (status: PlanStatus) => PLAN_STATUS_META[status]
+const resolveBillingCycleLabel = (value: unknown) =>
+  value === 'MONTHLY' || value === 'YEARLY' ? resolveBillingCycleMeta(value).label : '--'
+const billingCycleFormOptions = enumOptions(PLAN_BILLING_CYCLE_META)
+const billingCycleFilterOptions = [{ label: '全部周期', value: '' }, ...billingCycleFormOptions]
+const statusFormOptions = enumOptions(PLAN_STATUS_META)
+const statusFilterOptions = [{ label: '全部状态', value: '' }, ...statusFormOptions]
 
 const tableLoading = computed(() => pageState.loadingInitial || pageState.refreshing)
 
@@ -430,14 +351,6 @@ const fetchList = async (mode: 'initial' | 'refresh' = 'refresh') => {
   } finally {
     pageState.loadingInitial = false
     pageState.refreshing = false
-  }
-}
-
-const loadDictionaries = async () => {
-  try {
-    await dictStore.fetchBatch([BILLING_CYCLE_DICT_CODE, STATUS_DICT_CODE])
-  } catch {
-    message.warning('字典加载失败，已使用页面默认选项')
   }
 }
 
@@ -548,10 +461,7 @@ const onToggleStatus = (record: AdminPlanItem) => {
 }
 
 onMounted(() => {
-  void (async () => {
-    await loadDictionaries()
-    await fetchList('initial')
-  })()
+  void fetchList('initial')
 })
 </script>
 

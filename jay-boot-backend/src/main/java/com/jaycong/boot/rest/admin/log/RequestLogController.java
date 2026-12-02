@@ -1,5 +1,7 @@
 package com.jaycong.boot.rest.admin.log;
 
+import com.jaycong.boot.common.constant.enums.HttpRequestMethod;
+
 import cn.dev33.satoken.annotation.SaCheckRole;
 import cn.dev33.satoken.annotation.SaMode;
 import com.jaycong.boot.common.web.ApiResponse;
@@ -40,7 +42,7 @@ public class RequestLogController {
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer pageSize,
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String method,
+            @RequestParam(required = false) HttpRequestMethod method,
             @RequestParam(required = false) Integer statusCode,
             @RequestParam(required = false) Long userId,
             @RequestParam(required = false) String startTime,

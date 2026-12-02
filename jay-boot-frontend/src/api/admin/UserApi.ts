@@ -1,7 +1,7 @@
+import type { AdminUserRole, AdminUserStatus } from '../../enums/business'
+export type { AdminUserRole, AdminUserStatus } from '../../enums/business'
 import { get, post } from '../index'
 
-export type AdminUserRole = 'super_admin' | 'admin' | 'user'
-export type AdminUserStatus = 'ACTIVE' | 'INACTIVE'
 
 export interface AdminUserItem {
   id: string

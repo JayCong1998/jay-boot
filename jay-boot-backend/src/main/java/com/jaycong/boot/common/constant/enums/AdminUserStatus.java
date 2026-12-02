@@ -5,8 +5,8 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Arrays;
 
 public enum AdminUserStatus {
-    ACTIVE("ACTIVE", "激活"),
-    INACTIVE("INACTIVE", "停用");
+    ACTIVE("ACTIVE", "启用"),
+    INACTIVE("INACTIVE", "禁用");
 
     private final String value;
     private final String label;

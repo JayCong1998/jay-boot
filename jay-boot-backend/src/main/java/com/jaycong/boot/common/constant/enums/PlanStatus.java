@@ -6,7 +6,7 @@ import java.util.Arrays;
 
 public enum PlanStatus {
     ACTIVE("ACTIVE", "启用"),
-    INACTIVE("INACTIVE", "禁用");
+    INACTIVE("INACTIVE", "停用");
 
     private final String value;
     private final String label;

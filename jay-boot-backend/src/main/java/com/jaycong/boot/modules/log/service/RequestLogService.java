@@ -49,7 +49,9 @@ public class RequestLogService {
     public PageResult<RequestLogItemView> page(RequestLogQueryRequest request) {
         LambdaQueryWrapper<RequestLogEntity> wrapper = new LambdaQueryWrapper<>();
         wrapper.like(StringUtils.isNotBlank(request.keyword()), RequestLogEntity::getPath, request.keyword());
-        wrapper.eq(StringUtils.isNotBlank(request.method()), RequestLogEntity::getMethod, request.method());
+        if (request.method() != null) {
+            wrapper.eq(RequestLogEntity::getMethod, request.method().value());
+        }
         wrapper.eq(request.statusCode() != null, RequestLogEntity::getStatusCode, request.statusCode());
         wrapper.eq(request.userId() != null, RequestLogEntity::getUserId, request.userId());
         wrapper.ge(request.startTime() != null, RequestLogEntity::getCreatedTime, parseDateTime(request.startTime()));

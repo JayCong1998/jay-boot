@@ -21,12 +21,6 @@ const adminChildren: RouteRecordRaw[] = [
     meta: { title: '套餐管理' },
   },
   {
-    path: 'dicts',
-    name: 'admin-dicts',
-    component: () => import('../../views/admin/dict/DictManagementView.vue'),
-    meta: { title: '字典管理' },
-  },
-  {
     path: 'mails/channels',
     name: 'admin-mails-channels',
     component: () => import('../../views/admin/mail/MailChannelManagementView.vue'),

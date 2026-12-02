@@ -69,7 +69,6 @@ const menuItems: MenuProps['items'] = [
   { key: '/admin/dashboard', label: '控制台总览' },
   { key: '/admin/users', label: '用户管理' },
   { key: '/admin/plans', label: '套餐管理' },
-  { key: '/admin/dicts', label: '字典管理' },
   { key: '/admin/mails/channels', label: '邮件通道管理' },
   { key: '/admin/mails/templates', label: '邮件模板管理' },
   { key: '/admin/mails/logs', label: '邮件发送日志' },

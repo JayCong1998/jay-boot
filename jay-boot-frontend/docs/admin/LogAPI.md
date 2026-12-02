@@ -50,7 +50,7 @@ satoken: <token>
 不同接口还支持专有筛选字段：
 
 - 操作日志：`module`、`userId`
-- 请求日志：`method`、`statusCode`、`userId`
+- 请求日志：`method`、`statusCode`、`userId`。`method` 为可选枚举，仅支持 `GET`、`POST`，不传表示全部；其他非空值会返回参数错误。筛选选项由前端本地枚举提供。
 - 异常日志：`requestPath`、`userId`
 
 ## 5. 统一响应结构
