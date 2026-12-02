@@ -19,6 +19,13 @@ public class BaseEntity implements Serializable {
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
+    /**
+     * 乐观锁版本号：更新时携带查询所得版本，更新成功后自动递增。
+     */
+    @Version
+    @TableField(value = "lock_version", fill = FieldFill.INSERT)
+    private Integer lockVersion;
+
     @TableField(fill = FieldFill.INSERT)
     private Long creatorId;
 

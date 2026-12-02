@@ -22,6 +22,7 @@ public class MybatisPlusMetaObjectHandler implements MetaObjectHandler {
         this.strictInsertFill(metaObject, "updaterName", String.class, principal == null ? "system" : principal.username());
         this.strictInsertFill(metaObject, "updatedTime", LocalDateTime.class, now);
         this.strictInsertFill(metaObject, "isDeleted", Integer.class, 0);
+        this.strictInsertFill(metaObject, "lockVersion", Integer.class, 0);
     }
 
     @Override

@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
     updater_id BIGINT NOT NULL,
     updater_name VARCHAR(64) NOT NULL,
     updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     UNIQUE KEY uk_users_email_deleted (email, is_deleted),
     UNIQUE KEY uk_users_username_deleted (username, is_deleted)
@@ -30,6 +31,7 @@ CREATE TABLE IF NOT EXISTS login_logs (
     updater_id BIGINT NOT NULL,
     updater_name VARCHAR(64) NOT NULL,
     updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     KEY idx_login_logs_user_time (user_id, created_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -48,6 +50,7 @@ CREATE TABLE IF NOT EXISTS plans (
     updater_id BIGINT NOT NULL,
     updater_name VARCHAR(64) NOT NULL,
     updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     UNIQUE KEY uk_plans_code_deleted (code, is_deleted),
     KEY idx_plans_status (status)
@@ -67,6 +70,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     updater_id BIGINT NOT NULL,
     updater_name VARCHAR(64) NOT NULL,
     updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     KEY idx_subscriptions_status (status),
     KEY idx_subscriptions_plan (plan_id)
@@ -91,6 +95,7 @@ CREATE TABLE IF NOT EXISTS request_logs (
     updater_id BIGINT NOT NULL,
     updater_name VARCHAR(64) NOT NULL,
     updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     KEY idx_request_logs_time (created_time),
     KEY idx_request_logs_user (user_id),
@@ -116,6 +121,7 @@ CREATE TABLE IF NOT EXISTS error_logs (
     updater_id BIGINT NOT NULL,
     updater_name VARCHAR(64) NOT NULL,
     updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     KEY idx_error_logs_time (created_time),
     KEY idx_error_logs_user (user_id),
@@ -137,6 +143,7 @@ CREATE TABLE IF NOT EXISTS operation_logs (
     updater_id BIGINT NOT NULL,
     updater_name VARCHAR(64) NOT NULL,
     updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     KEY idx_operation_logs_time (created_time),
     KEY idx_operation_logs_user (user_id),
@@ -164,6 +171,7 @@ CREATE TABLE IF NOT EXISTS mail_channel (
     updater_id BIGINT NOT NULL,
     updater_name VARCHAR(64) NOT NULL,
     updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     UNIQUE KEY uk_mail_channel_code_deleted (channel_code, is_deleted),
     KEY idx_mail_channel_status_priority (status, priority)
@@ -187,6 +195,7 @@ CREATE TABLE IF NOT EXISTS mail_template (
     updater_id BIGINT NOT NULL,
     updater_name VARCHAR(64) NOT NULL,
     updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     UNIQUE KEY uk_mail_template_code_deleted (template_code, is_deleted),
     KEY idx_mail_template_scene_status (biz_type, scene_code, status)
@@ -216,6 +225,7 @@ CREATE TABLE IF NOT EXISTS mail_send_log (
     updater_id BIGINT NOT NULL,
     updater_name VARCHAR(64) NOT NULL,
     updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
     is_deleted TINYINT(1) NOT NULL DEFAULT 0,
     UNIQUE KEY uk_mail_send_log_biz_key_deleted (biz_key, is_deleted),
     KEY idx_mail_send_log_status_retry (status, next_retry_time),
