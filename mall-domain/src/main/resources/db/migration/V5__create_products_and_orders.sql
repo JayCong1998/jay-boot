@@ -1,0 +1,40 @@
+CREATE TABLE IF NOT EXISTS products (
+    id BIGINT PRIMARY KEY,
+    name VARCHAR(128) NOT NULL,
+    description TEXT NULL,
+    cover_url VARCHAR(512) NULL,
+    price BIGINT NOT NULL COMMENT '单位：分',
+    status VARCHAR(32) NOT NULL DEFAULT 'DRAFT',
+    creator_id BIGINT NOT NULL,
+    creator_name VARCHAR(64) NOT NULL,
+    created_time DATETIME(3) NOT NULL,
+    updater_id BIGINT NOT NULL,
+    updater_name VARCHAR(64) NOT NULL,
+    updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
+    is_deleted TINYINT(1) NOT NULL DEFAULT 0,
+    KEY idx_products_status_updated (status, updated_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS orders (
+    id BIGINT PRIMARY KEY,
+    order_no VARCHAR(32) NOT NULL,
+    user_id BIGINT NOT NULL,
+    product_id BIGINT NOT NULL,
+    product_name VARCHAR(128) NOT NULL,
+    payable_amount BIGINT NOT NULL COMMENT '单位：分',
+    status VARCHAR(32) NOT NULL DEFAULT 'PENDING_PAYMENT',
+    paid_at DATETIME(3) NULL,
+    request_id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    creator_id BIGINT NOT NULL,
+    creator_name VARCHAR(64) NOT NULL,
+    created_time DATETIME(3) NOT NULL,
+    updater_id BIGINT NOT NULL,
+    updater_name VARCHAR(64) NOT NULL,
+    updated_time DATETIME(3) NOT NULL,
+    lock_version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号',
+    is_deleted TINYINT(1) NOT NULL DEFAULT 0,
+    UNIQUE KEY uk_orders_order_no (order_no),
+    UNIQUE KEY uk_orders_user_request (user_id, request_id),
+    KEY idx_orders_user_created (user_id, created_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

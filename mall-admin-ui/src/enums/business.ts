@@ -7,6 +7,8 @@ export const PlanBillingCycle = { MONTHLY: 'MONTHLY', YEARLY: 'YEARLY' } as cons
 export type PlanBillingCycle = typeof PlanBillingCycle[keyof typeof PlanBillingCycle]
 export const PlanStatus = { ACTIVE: 'ACTIVE', INACTIVE: 'INACTIVE' } as const
 export type PlanStatus = typeof PlanStatus[keyof typeof PlanStatus]
+export const ProductStatus = { DRAFT: 'DRAFT', ON_SALE: 'ON_SALE', OFF_SALE: 'OFF_SALE' } as const
+export type ProductStatus = typeof ProductStatus[keyof typeof ProductStatus]
 export const HttpMethod = { GET: 'GET', POST: 'POST' } as const
 export type HttpMethod = typeof HttpMethod[keyof typeof HttpMethod]
 
@@ -27,6 +29,11 @@ export const PLAN_BILLING_CYCLE_META: Record<PlanBillingCycle, EnumMeta> = {
 export const PLAN_STATUS_META: Record<PlanStatus, EnumMeta> = {
   [PlanStatus.ACTIVE]: { label: '启用', color: 'success' },
   [PlanStatus.INACTIVE]: { label: '停用', color: 'default' },
+}
+export const PRODUCT_STATUS_META: Record<ProductStatus, EnumMeta> = {
+  [ProductStatus.DRAFT]: { label: '草稿', color: 'default' },
+  [ProductStatus.ON_SALE]: { label: '已上架', color: 'success' },
+  [ProductStatus.OFF_SALE]: { label: '已下架', color: 'warning' },
 }
 export const HTTP_METHOD_META: Record<HttpMethod, EnumMeta> = {
   [HttpMethod.GET]: { label: 'GET', color: 'green' },

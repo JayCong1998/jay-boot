@@ -107,5 +107,5 @@
 `src/api/AuthApi.ts` 调用管理端认证接口。后端地址由 `VITE_API_BASE_URL` 配置。
 
 ```bash
-VITE_API_BASE_URL=http://127.0.0.1:8080
+VITE_API_BASE_URL=http://127.0.0.1:8082
 ```

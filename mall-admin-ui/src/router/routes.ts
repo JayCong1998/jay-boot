@@ -15,6 +15,12 @@ const adminChildren: RouteRecordRaw[] = [
     meta: { title: '用户管理' },
   },
   {
+    path: 'products',
+    name: 'admin-products',
+    component: () => import('../views/ProductsManagementView.vue'),
+    meta: { title: '商品管理' },
+  },
+  {
     path: 'plans',
     name: 'admin-plans',
     component: () => import('../views/PlansManagementView.vue'),

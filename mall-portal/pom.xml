@@ -34,7 +34,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>${spring-boot.version}</version>
                 <configuration>
-                    <mainClass>com.jaycong.boot.MallPortalApplication</mainClass>
+                    <mainClass>com.jaycong.mall.MallPortalApplication</mainClass>
                 </configuration>
                 <executions>
                     <execution>
